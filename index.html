@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forma — Конвертер файлов</title><link rel="stylesheet" href="style.css">
+<header><div class="row"><strong><svg width="37" height="37" viewBox="0 0 38 38" fill="#7051f9"><path d="M1 17 10 3H37L28 17Z"/><path d="M1 35 10 21H29L20 35Z"/></svg>Forma</strong><nav><button id="formats">Форматы</button><button id="help">Как это работает?</button><button id="theme" aria-label="Сменить тему"></button></nav></div></header>
+<svg id="waves" width="100%" height="550" preserveAspectRatio="none" viewBox="0 0 1440 550" aria-hidden="true"></svg>
+<div class="frame" aria-hidden="true"></div><main><h1>Конвертер файлов<span>.</span></h1><p>Меняйте формат аудио, видео, изображений и документов</p>
+<section><div id="drop">
+<div id="start">
+<svg width="174" height="122" viewBox="0 0 174 122" aria-hidden="true">
+<defs><linearGradient id="back" x2="0" y2="1"><stop stop-color="#9474ff"/><stop offset="1" stop-color="#5120d3"/></linearGradient><linearGradient id="front" x2=".28" y2="1"><stop stop-color="#b39aff"/><stop offset=".55" stop-color="#8d64ff"/><stop offset="1" stop-color="#6e41f2"/></linearGradient><filter id="shadow" x="-60%" width="220%" y="-50%" height="210%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#3c0eaa" flood-opacity=".23"/></filter></defs>
+<path fill="url(#back)" d="M30 98V42Q30 34 39 34H68L80 44H133Q143 44 143 54V98Z"/>
+<g filter="url(#shadow)"><g transform="rotate(-19 65 54)"><rect x="42" y="18" width="45" height="60" rx="7" fill="#ffb787"/><path d="M56 48V33L72 30V45" fill="none" stroke="white" stroke-width="3"/><g fill="white"><ellipse cx="53" cy="48" rx="5" ry="4"/><ellipse cx="69" cy="45" rx="5" ry="4"/></g></g>
+<g transform="rotate(5 90 40)"><rect x="68" y="8" width="46" height="64" rx="7" fill="white"/><path stroke="#b6a4ff" stroke-width="4" stroke-linecap="round" d="M78 21H93M78 30H103M78 39H98"/></g>
+<g transform="rotate(18 122 48)"><rect x="101" y="25" width="43" height="50" rx="7" fill="#67acff"/><circle cx="113" cy="36" r="4" fill="white"/><path fill="#effaff" d="M105 56 116 44 122 49 130 38 142 53V64H105Z"/></g>
+<path stroke="#cdbaff" fill="url(#front)" d="M27 67Q25 59 34 59H77Q83 59 87 55L91 52Q94 49 100 49H142Q151 49 149 59L142 99Q141 108 131 108H45Q35 108 34 100Z"/></g>
+<path fill="#9875ff" d="M16 29Q17 38 25 39Q17 40 16 49Q15 40 7 39Q15 38 16 29M156 13Q157 20 164 21Q157 22 156 29Q155 22 148 21Q155 20 156 13"/><circle cx="163" cy="79" r="3" fill="#c6b5ff"/></svg>
+<h2>Перетащите файл сюда</h2><small>или выберите его на устройстве</small>
+<button class="primary" id="pick"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Выбрать файл</button>
+</div>
+<div id="queue" hidden><h2 id="filename"></h2><small id="size"></small><label>Конвертировать в <select id="target"></select></label><button class="primary" id="go">Конвертировать</button><a class="primary" hidden id="save">Скачать файл</a><button id="reset">Выбрать другой файл</button></div>
+<div role="status" id="msg"></div></div></section>
+<div class="safe"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 12l2.5 2.5 5-5"/></svg>Файлы обрабатываются на вашем устройстве</div>
+<div id="cards"></div></main>
+<input type="file" id="file" hidden><dialog><form method="dialog"><button aria-label="Закрыть">×</button></form><article></article></dialog><script type="module" src="app.js"></script></html>
