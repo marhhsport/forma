@@ -20,3 +20,6 @@ Package source distributions (versions used in the original build):
 The fonts are distributed under their respective licenses included in licenses.txt. The decorative image was supplied by the site owner.
 
 The portable copy does not modify the original library code; it only adds deployment documentation and the .nojekyll marker.
+
+## MOD conversion
+@ffmpeg/core 0.12.10 (GPL-2.0-or-later, see FFmpeg-GPL.txt). Project and build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm . Distribution: https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10 . The two mod-core-* parts concatenate in numerical order to form the unmodified UMD ffmpeg-core.wasm.

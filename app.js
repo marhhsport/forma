@@ -4,11 +4,11 @@ function theme(dark){document.body.classList.toggle('dark',dark);$('theme').inne
 theme(true);$('theme').onclick=()=>theme(!document.body.classList.contains('dark'))
 const groups=[
 ['Аудио','MP3 WAV FLAC M4A AAC OGG OPUS','MP3 WAV OGG','#8551f6','M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'],
-['Видео','MP4 MOV WEBM MKV','MP4 WEBM MKV MOV MP3 WAV','#3989f5','M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4M10 9v6l5-3Z'],
+['Видео','MP4 MOD MOV WEBM MKV','MP4 WEBM MKV MOV MP3 WAV','#3989f5','M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4M10 9v6l5-3Z'],
 ['Изображения','JPG PNG WEBP GIF BMP AVIF','JPG PNG WEBP PDF','#14ad82','M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3M4 17l5-5 4 4 4-5 4 4M10 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0'],
 ['Документы','PDF DOCX TXT MD','PDF DOCX TXT','#f58a39','M5 3Q5 2 7 2H14L20 8V20Q20 22 18 22H7Q5 22 5 20ZM14 2V8H20M9 12H16M9 16H15']]
 const dialog=document.querySelector('dialog'),show=html=>{document.querySelector('article').innerHTML=html;dialog.showModal()}
-const info=([name,a,b],i)=>'<h2>'+name+'</h2>Исходный файл · '+a+'<br>Результат · '+b+'<small>'+['Доступность кодеков зависит от браузера.','Можно извлечь звук в MP3 или WAV. Нужна поддержка кодеков браузером.','У анимации сохраняется первый кадр. Прозрачный фон в JPG и PDF станет белым.','Переносится только текст, без оформления и картинок. Распознавание сканов недоступно.'][i]+'</small>'
+const info=([name,a,b],i)=>'<h2>'+name+'</h2>Исходный файл · '+a+'<br>Результат · '+b+'<small>'+['Доступность кодеков зависит от браузера.','MOD — видео с камеры MPEG-2. Для MOD доступны MP4, MOV, MKV, MP3 и WAV. Можно извлечь звук в MP3 или WAV. Нужна поддержка кодеков браузером.','У анимации сохраняется первый кадр. Прозрачный фон в JPG и PDF станет белым.','Переносится только текст, без оформления и картинок. Распознавание сканов недоступно.'][i]+'</small>'
 groups.forEach((g,i)=>{const btn=document.createElement('button');btn.innerHTML='<i style="color:'+g[3]+'">'+icon(g[4])+'</i><div>'+g[0]+'<small>'+g[1].split(' ').slice(0,3).join(', ')+', …</small></div><b>›</b>';btn.onclick=()=>show(info(g,i)+'<button class="primary" id="browse">Выбрать файл</button>');$('cards').append(btn)})
 $('formats').onclick=()=>show(groups.map(info).join(''))
 $('help').onclick=()=>show('<h2>Как это работает?</h2><ol><li>Выберите один файл или перетащите его в рамку.</li><li>Выберите формат и нажмите «Конвертировать».</li><li>Когда обработка завершится, скачайте файл.</li></ol><small>Оставьте вкладку открытой. Большим файлам может не хватить памяти. Для видео рекомендуем Chrome или Edge.</small>')
@@ -29,7 +29,7 @@ function load(f){
  $('queue').hidden=index<0;$('start').hidden=index>=0
  if(index<0){$('msg').textContent='Формат не поддерживается. Выберите другой файл.';return}
  $('filename').textContent=f.name;$('size').textContent=(f.size/1048576).toFixed(2)+' МБ'+(index===3?' · Только текст, без оформления':ext==='GIF'?' · Только первый кадр':'')
- $('target').replaceChildren(...groups[index][2].split(' ').filter(t=>t!==ext).map(t=>new Option(t,t)))
+ $('target').replaceChildren(...groups[index][2].split(' ').filter(t=>t!==ext&&!(ext==='MOD'&&t==='WEBM')).map(t=>new Option(t,t)))
 }
 $('go').onclick=async()=>{
  reset();busy=true;const button=$('go')
@@ -44,6 +44,20 @@ $('go').onclick=async()=>{
 function fail(user){throw Object.assign(Error(user),{user})}
 let registered=false
 export async function convert(f,i,t,progress=()=>{}){
+ if(i===1&&/\.mod$/i.test(f.name)){
+  const worker=new Worker(new URL('./mod-worker.js',import.meta.url))
+  try{return await new Promise((resolve,reject)=>{
+   const error=user=>reject(Object.assign(Error(user),{user}))
+   const unavailable='Не удалось загрузить модуль MOD. Проверьте подключение и файлы сайта.'
+   worker.onerror=()=>error('Ошибка модуля MOD. Проверьте файлы сайта и доступную память.')
+   worker.onmessage=({data})=>{
+    if(data.error)return error(data.error==='core'?unavailable:'Не удалось преобразовать MOD. Проверьте, что это видео MPEG-2 с камеры. Для MP3 и WAV нужна звуковая дорожка.')
+    if(data.out)resolve(new Blob([data.out],{type:{MP4:'video/mp4',WEBM:'video/webm',MOV:'video/quicktime',MKV:'video/x-matroska',WAV:'audio/wav',MP3:'audio/mpeg'}[t]}))
+    else if(Number.isFinite(data.progress))progress(data.progress)
+   }
+   worker.postMessage({file:f,target:t})
+  })}finally{worker.terminate()}
+ }
  if(i===2){
  const im=await createImageBitmap(f),c=document.createElement('canvas');c.width=im.width;c.height=im.height
  const ctx=c.getContext('2d');if(['JPG','PDF'].includes(t)){ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)}
